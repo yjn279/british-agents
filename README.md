@@ -1,73 +1,99 @@
-# React + TypeScript + Vite
+# Project: 007
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+本プロジェクトは、日々のニュースを新聞の一面風の画像として取り扱うSNSサービスの開発プロジェクトです。
 
-Currently, two official plugins are available:
+## サービス概要
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- 前日のニュースを対象として、画像をメインにSNSへ自動投稿する。
+- 投稿する画像は、英国誌The Timesをオマージュした、パッと目を惹き全体を俯瞰できる一面のようなデザイン。
+- 複数のAIエージェントが協調し、ニュースの収集から記事の執筆や編集、SNSの投稿までを自律的に実行する。
 
-## React Compiler
+## 要件定義
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 想定する機能
 
-## Expanding the ESLint configuration
+- ニュースAPIからの情報収集
+- トピック選定・順位付け
+- 記事テキスト生成
+- 画像生成
+- 紙面レイアウト構築
+- 画像出力
+- SNS投稿
+- 自律的な協調ループ
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### 運用面の前提
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- 1日1回の定期実行を想定
+- 投稿前に人が確認できる余地を残す
+- エラー発生時は投稿を停止して通知
+- API制限への配慮
+- 著作権・利用規約の確認が前提
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## エージェント設計
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+### 編集長エージェント
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+- 全体進行管理
+- トピック選定
+- 各成果物のレビュー
+- 校了判断
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### 記者サブエージェント
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- 記事本文作成
+- 見出し作成
+- 修正対応
+
+### カメラマンサブエージェント
+
+- キービジュアル生成
+- 修正対応
+
+### 編集サブエージェント
+
+- 紙面構成検討
+- レイアウト調整
+- 表現改善提案
+
+## 業務フロー
+
+```mermaid
+flowchart LR
+    Scheduler[Scheduler]
+    NewsAPI[News API]
+
+    subgraph Orchestrator
+        Director[編集長エージェント]
+    end
+
+    subgraph Subagents
+        Journalist[記者エージェント]
+        Photographer[カメラマンエージェント]
+        Editor[編集エージェント]
+    end
+
+    subgraph Tools
+        PrintingTool[印刷ツール]
+        PostingTool[投稿ツール]
+    end
+
+    SNS[SNS]
+
+    Scheduler -->|取得要求| NewsAPI
+    NewsAPI -->|ニュース一覧| Director
+
+    Director -->|ニュース| Journalist
+    Journalist -->|記事| Director
+    
+    Director -->|記事| Photographer
+    Photographer -->|写真| Director
+    
+    Director -->|記事/写真| Editor
+    
+    Editor -->|紙面テキスト| PrintingTool
+    PrintingTool -->|紙面画像| Editor
+    Editor -->|紙面画像| Director
+
+    Director -->|投稿指示| PostingTool
+    PostingTool -->|投稿| SNS
 ```
