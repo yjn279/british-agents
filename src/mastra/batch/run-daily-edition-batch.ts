@@ -16,6 +16,9 @@ type DailyBatchDeps = {
   directorStream?: DirectorStream;
 };
 
+const NO_TOPICS_LOG = 'RSS collection yielded no ranked topics. Posting stopped.';
+const NO_IMAGE_LOG = 'Frontpage rendering output is missing. Posting stopped.';
+
 export async function runDailyEditionBatch(
   options: DailyBatchOptions = {},
   deps: DailyBatchDeps = {},
@@ -74,23 +77,20 @@ export function normalizeDailyEditionResult(rawText: string): DailyEditionResult
     return base;
   }
 
-  const logs = [...base.logs];
-  let status: DailyEditionResult['status'] = base.status;
+  const failures: string[] = [];
 
   if (base.rankedTopics.length === 0) {
-    status = 'failed';
-    logs.push('RSS collection yielded no ranked topics. Posting stopped.');
+    failures.push(NO_TOPICS_LOG);
   }
 
   if (!base.frontPageImagePath) {
-    status = 'failed';
-    logs.push('Frontpage rendering output is missing. Posting stopped.');
+    failures.push(NO_IMAGE_LOG);
   }
 
   return {
     ...base,
-    status,
-    logs,
+    status: failures.length > 0 ? 'failed' : base.status,
+    logs: [...base.logs, ...failures],
   };
 }
 
