@@ -30,7 +30,7 @@ export const frontpageRenderTool = createTool({
   },
 });
 
-function buildFrontPageSvg(layout: z.infer<typeof frontPageLayoutSchema>): string {
+export function buildFrontPageSvg(layout: z.infer<typeof frontPageLayoutSchema>): string {
   const sections = layout.sections
     .slice(0, 4)
     .map((section, index) => {
@@ -63,7 +63,7 @@ function buildFrontPageSvg(layout: z.infer<typeof frontPageLayoutSchema>): strin
   `.trim();
 }
 
-function escapeXml(value: string): string {
+export function escapeXml(value: string): string {
   return value
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
@@ -72,7 +72,7 @@ function escapeXml(value: string): string {
     .replaceAll("'", '&apos;');
 }
 
-function shorten(value: string, max: number): string {
+export function shorten(value: string, max: number): string {
   if (value.length <= max) {
     return value;
   }

@@ -65,9 +65,30 @@ export const editionDraftSchema = z.object({
   logs: z.array(z.string()),
 });
 
+export const postPreviewSchema = z.object({
+  editionId: z.string(),
+  status: z.enum(['prepared', 'posted']),
+  platform: z.literal('x'),
+  message: z.string(),
+});
+
+export const dailyEditionResultSchema = z.object({
+  editionId: z.string(),
+  rankedTopics: z.array(topicCandidateSchema).default([]),
+  articleDrafts: z.array(articleDraftSchema).default([]),
+  visualDrafts: z.array(visualDraftSchema).default([]),
+  layout: frontPageLayoutSchema.optional(),
+  frontPageImagePath: z.string().optional(),
+  postPreview: postPreviewSchema.optional(),
+  status: z.enum(['pending_approval', 'failed']).default('pending_approval'),
+  logs: z.array(z.string()).default([]),
+});
+
 export type RssNewsItem = z.infer<typeof rssNewsItemSchema>;
 export type TopicCandidate = z.infer<typeof topicCandidateSchema>;
 export type ArticleDraft = z.infer<typeof articleDraftSchema>;
 export type VisualDraft = z.infer<typeof visualDraftSchema>;
 export type FrontPageLayout = z.infer<typeof frontPageLayoutSchema>;
 export type EditionDraft = z.infer<typeof editionDraftSchema>;
+export type PostPreview = z.infer<typeof postPreviewSchema>;
+export type DailyEditionResult = z.infer<typeof dailyEditionResultSchema>;
