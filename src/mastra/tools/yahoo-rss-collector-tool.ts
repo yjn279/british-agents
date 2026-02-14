@@ -82,9 +82,7 @@ export function parseRssItems(xml: string, category: string): RssNewsItem[] {
   }
 
   const itemBlocks = xml.match(/<item>[\s\S]*?<\/item>/g) ?? [];
-  const items: RssNewsItem[] = [];
-
-  itemBlocks.forEach((block, index) => {
+  return itemBlocks.reduce<RssNewsItem[]>((items, block, index) => {
     const title = decodeXml(extractTag(block, 'title'));
     const link = extractTag(block, 'link').trim();
     const pubDateRaw = extractTag(block, 'pubDate').trim();
@@ -93,7 +91,7 @@ export function parseRssItems(xml: string, category: string): RssNewsItem[] {
 
     const publishedAt = toIsoString(pubDateRaw);
     if (!title || !link || !publishedAt) {
-      return;
+      return items;
     }
 
     items.push({
@@ -106,9 +104,8 @@ export function parseRssItems(xml: string, category: string): RssNewsItem[] {
       summary: summary || undefined,
       licenseTag: 'personal_only',
     });
-  });
-
-  return items;
+    return items;
+  }, []);
 }
 
 function extractTag(block: string, tag: string): string {
