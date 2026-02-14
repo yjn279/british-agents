@@ -1,78 +1,38 @@
-# AGENTS.md
+# Mastra 実装メモ（現行）
 
-This document provides guidance for AI coding agents working in this repository.
+## 実行モデル
 
-## Project Overview
+- 本プロジェクトは **workflow 不使用**。
+- `src/mastra/batch/run-daily-edition-batch.ts` から `directorAgent` を1回呼び出して日次処理を進める。
+- `directorAgent` は agent-as-tools で `journalist` / `photographer` / `editor` を呼び出す。
 
-This is a **Mastra** project written in TypeScript. Mastra is a framework for building AI-powered applications and agents with a modern TypeScript stack.
+## エージェント
 
-## Commands
+- `directorAgent`
+  - 役割: オーケストレーション、トピック順位判断、最終投稿判断
+  - ツール: `yahooRssCollectorTool`, `postTool`
+  - サブエージェント: `journalist`, `photographer`, `editor`
+- `journalistAgent`
+  - 役割: 記事下書き
+- `photographerAgent`
+  - 役割: キービジュアル案
+- `editorAgent`
+  - 役割: 紙面構成とレンダリング
+  - ツール: `frontpageRenderTool`
 
-Use these commands to interact with the project.
+## ツール
 
-### Installation
+- `yahooRssCollectorTool`
+  - Yahoo!ニュースRSS収集、前日JSTフィルタ、重複除去
+- `frontpageRenderTool`
+  - 紙面レイアウトJSONをSVG data URLへ変換
+- `postTool`
+  - SNS投稿の準備/投稿（MVPは `dryRun` 中心）
+
+## 開発コマンド
 
 ```bash
-npm install
+pnpm install
+pnpm dev
+pnpm build
 ```
-
-### Development
-
-Start the Mastra Studio at localhost:4111 by running the `dev` script:
-
-```bash
-npm run dev
-```
-
-### Build
-
-In order to build a production-ready server, run the `build` script:
-
-```bash
-npm run build
-```
-
-## Project Structure
-
-Folders organize your agent's resources, like agents, tools, and workflows.
-
-| Folder                 | Description                                                                                                                              |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/mastra`           | Entry point for all Mastra-related code and configuration.                                                                               |
-| `src/mastra/agents`    | Define and configure your agents - their behavior, goals, and tools.                                                                     |
-| `src/mastra/workflows` | Define multi-step workflows that orchestrate agents and tools together.                                                                  |
-| `src/mastra/tools`     | Create reusable tools that your agents can call                                                                                          |
-| `src/mastra/mcp`       | (Optional) Implement custom MCP servers to share your tools with external agents                                                         |
-| `src/mastra/scorers`   | (Optional) Define scorers for evaluating agent performance over time                                                                     |
-| `src/mastra/public`    | (Optional) Contents are copied into the `.build/output` directory during the build process, making them available for serving at runtime |
-
-### Top-level files
-
-Top-level files define how your Mastra project is configured, built, and connected to its environment.
-
-| File                  | Description                                                                                                       |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `src/mastra/index.ts` | Central entry point where you configure and initialize Mastra.                                                    |
-| `.env.example`        | Template for environment variables - copy and rename to `.env` to add your secret [model provider](/models) keys. |
-| `package.json`        | Defines project metadata, dependencies, and available npm scripts.                                                |
-| `tsconfig.json`       | Configures TypeScript options such as path aliases, compiler settings, and build output.                          |
-
-## Mastra Skills
-
-Skills are modular capabilities that extend agent functionalities. They provide pre-built tools, integrations, and workflows that agents can leverage to accomplish tasks more effectively.
-
-This project has skills installed for the following agents:
-
-- Claude Code
-- Codex
-- Opencode
-- Cursor
-
-### Using Skills
-
-Skills are automatically available to agents in your project once installed. Agents can access and use these skills without additional configuration.
-
-## Resources
-
-- [Mastra Documentation](https://mastra.ai/llms.txt)
-- [Mastra .well-known skills discovery](https://mastra.ai/.well-known/skills/index.json)

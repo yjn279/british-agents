@@ -1,0 +1,41 @@
+:root {
+  --paper: #f9f4e8;
+  --ink: #1c1c1c;
+  --accent: #10213a;
+}
+
+body {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.frontpage {
+  width: 1200px;
+  min-height: 1700px;
+  margin: 0 auto;
+  padding: 32px 48px;
+  border-top: 16px solid var(--accent);
+}
+
+h1 {
+  margin: 0;
+  font-size: 64px;
+  text-align: center;
+}
+
+.edition-date {
+  text-align: center;
+  margin: 8px 0;
+}
+
+.lead h2 {
+  font-size: 56px;
+  margin: 24px 0 8px;
+}
+
+.lead p {
+  font-size: 28px;
+  line-height: 1.4;
+}

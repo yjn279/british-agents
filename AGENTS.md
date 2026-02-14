@@ -2,11 +2,24 @@
 
 本プロジェクトは、日々のニュースを新聞の一面風の画像として取り扱うSNSサービスの開発プロジェクトです。
 
+## 開発環境
+
+- パッケージマネージャは `pnpm` を使用する。
+- 依存関係のインストールは `pnpm install` を使用する。
+- 開発・ビルド実行も `pnpm` 経由（例: `pnpm dev`, `pnpm build`）を使用する。
+
 ## サービス概要
 
 - 前日のニュースを対象として、画像をメインにSNSへ自動投稿する。
 - 投稿する画像は、英国誌The Timesをオマージュした、パッと目を惹き全体を俯瞰できる一面のようなデザイン。
 - 複数のAIエージェントが協調し、ニュースの収集から記事の執筆や編集、SNSの投稿までを自律的に実行する。
+
+## 現在の実装構成
+
+- ワークフローは使用せず、`directorAgent` をバッチで呼び出して実行する。
+- `directorAgent` がオーケストレーターとしてサブエージェントを呼び出す（agent-as-tools）。
+- トピック順位付けは `directorAgent` の判断で行う（順位付け専用ツールは使わない）。
+- 紙面レンダリングは `editorAgent` が `frontpageRenderTool` を使って実行する。
 
 ## 要件定義
 
@@ -60,7 +73,7 @@
 ```mermaid
 flowchart LR
     Scheduler[Scheduler]
-    NewsAPI[News API]
+    YahooRSS[Yahoo News RSS]
 
     subgraph Orchestrator
         Director[編集長エージェント]
@@ -73,14 +86,16 @@ flowchart LR
     end
 
     subgraph Tools
-        PrintingTool[印刷ツール]
-        PostingTool[投稿ツール]
+        CollectorTool[yahooRssCollectorTool]
+        RenderTool[frontpageRenderTool]
+        PostTool[postTool]
     end
 
     SNS[SNS]
 
-    Scheduler -->|取得要求| NewsAPI
-    NewsAPI -->|ニュース一覧| Director
+    Scheduler -->|日次実行| Director
+    Director -->|RSS取得| CollectorTool
+    CollectorTool -->|ニュース一覧| Director
 
     Director -->|ニュース| Journalist
     Journalist -->|記事| Director
@@ -90,10 +105,10 @@ flowchart LR
     
     Director -->|記事/写真| Editor
     
-    Editor -->|紙面テキスト| PrintingTool
-    PrintingTool -->|紙面画像| Editor
+    Editor -->|紙面テキスト| RenderTool
+    RenderTool -->|紙面画像| Editor
     Editor -->|紙面画像| Director
 
-    Director -->|投稿指示| PostingTool
-    PostingTool -->|投稿| SNS
+    Director -->|投稿指示| PostTool
+    PostTool -->|投稿| SNS
 ```
