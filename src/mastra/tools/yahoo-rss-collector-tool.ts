@@ -76,7 +76,7 @@ export const yahooRssCollectorTool = createTool({
   },
 });
 
-function parseRssItems(xml: string, category: string): RssNewsItem[] {
+export function parseRssItems(xml: string, category: string): RssNewsItem[] {
   if (!xml.includes('<item>')) {
     return [];
   }
@@ -138,19 +138,19 @@ function toIsoString(pubDateRaw: string): string {
   return dt.toISOString();
 }
 
-function previousDayJst(now = new Date()): string {
+export function previousDayJst(now = new Date()): string {
   const jst = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
   jst.setDate(jst.getDate() - 1);
   return `${jst.getFullYear()}-${String(jst.getMonth() + 1).padStart(2, '0')}-${String(jst.getDate()).padStart(2, '0')}`;
 }
 
-function itemDateJst(isoString: string): string {
+export function itemDateJst(isoString: string): string {
   const dt = new Date(isoString);
   const jst = new Date(dt.toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
   return `${jst.getFullYear()}-${String(jst.getMonth() + 1).padStart(2, '0')}-${String(jst.getDate()).padStart(2, '0')}`;
 }
 
-function dedupeByLink(items: RssNewsItem[]): RssNewsItem[] {
+export function dedupeByLink(items: RssNewsItem[]): RssNewsItem[] {
   const seen = new Set<string>();
   return items.filter((item) => {
     if (seen.has(item.link)) {
